@@ -455,7 +455,7 @@ const AR_TEXT=new Map(Object.entries({
  "Espresso":"إسبريسو",
  "200g":"200 غ","250g":"250 غ","1 Kg":"1 كغ",
  // cart
- "Your Cart":"سلة التسوق","Subtotal":"المجموع الفرعي","Delivery Charges: AED 30.00":"رسوم التوصيل: 30.00 د.إ","Delivery Charges: {amt}":"رسوم التوصيل: {amt}","We accept":"نقبل","Secure card payments by Ziina":"دفع آمن بالبطاقة عبر Ziina","We accept Cash on Delivery and card payments (Visa, Mastercard, Apple Pay).":"نقبل الدفع عند الاستلام والدفع بالبطاقة (Visa وMastercard وApple Pay).",
+ "Your Cart":"سلة التسوق","Promo / VIP code":"رمز الخصم / VIP","VIP discount":"خصم VIP","Gift pack":"تغليف هدية","FREE":"مجاناً","Welcome back, {name}":"أهلاً بعودتك، {name}","Welcome, VIP":"أهلاً بك، عميل VIP","Your VIP benefits are on":"مزايا VIP الخاصة بك مفعّلة","{n}% off your coffee":"خصم {n}% على قهوتك","{amt} off your coffee":"خصم {amt} على قهوتك","Free delivery":"توصيل مجاني","Free delivery is for cash on delivery":"التوصيل المجاني للدفع عند الاستلام","Gift pack with a handwritten card":"تغليف هدية مع بطاقة مكتوبة بخط اليد","A free coffee of your choice":"قهوة مجانية من اختيارك","Priority — packed & sent first":"أولوية — نجهّز طلبك ونرسله أولاً","This VIP code is for another customer. Please use the phone number it was sent to.":"رمز VIP هذا لعميل آخر. يرجى استخدام رقم الهاتف الذي أُرسل إليه.","VIP order":"طلب VIP","You saved {amt} today":"وفّرت {amt} اليوم","Subtotal":"المجموع الفرعي","Delivery Charges: AED 30.00":"رسوم التوصيل: 30.00 د.إ","Delivery Charges: {amt}":"رسوم التوصيل: {amt}","We accept":"نقبل","Secure card payments by Ziina":"دفع آمن بالبطاقة عبر Ziina","We accept Cash on Delivery and card payments (Visa, Mastercard, Apple Pay).":"نقبل الدفع عند الاستلام والدفع بالبطاقة (Visa وMastercard وApple Pay).",
  "Proceed to Checkout":"إتمام الطلب","← Continue Shopping / Browse Categories":"متابعة التسوق / تصفّح المجموعات →",
  "Your cart is empty.":"سلتك فارغة.","Remove":"إزالة",
  "Now out of stock — please remove":"نفدت الكمية — يرجى الإزالة",
@@ -1898,10 +1898,10 @@ function checkout(){if(!cart.length){alert(t("Your cart is empty."));return}let 
 function renderCheckout(){let subtotal=cart.reduce((s,i)=>s+linePrice(i)*i.qty,0);
  let promoNote="";
  if(appliedPromo&&appliedPromo.minSubtotal&&subtotal<appliedPromo.minSubtotal){promoNote=t("This code needs an order of at least {min}.",{min:money(appliedPromo.minSubtotal)});appliedPromo=null}
- let discount=promoDiscount(appliedPromo,subtotal),total=round2(subtotal-discount+DELIVERY_CHARGE);
+ let discount=promoDiscount(appliedPromo,subtotal),dc=vipFreeDel()?0:DELIVERY_CHARGE,total=round2(subtotal-discount+dc);
  let giftRow=giftSummaryHTML(subtotal-discount);
- let promoBox=appliedPromo?`<div class="promo-applied"><span>🏷️ <b dir="ltr">${esc(appliedPromo.code)}</b> <span>applied</span></span><button type="button" onclick="removePromo()">Remove</button></div>`:`<div class="promo-row"><input id="promoInput" autocomplete="off" autocapitalize="characters" placeholder="Promo code" onkeydown="if(event.key==='Enter'){event.preventDefault();applyPromo()}"><button type="button" onclick="applyPromo(this)">Apply</button></div><div class="promo-msg${promoNote?" show":""}" id="promoMsg">${esc(promoNote)}</div>`;
- document.getElementById("checkoutSummary").innerHTML=cart.map(i=>{let p=products.find(x=>String(x.id)===String(i.id));return p?`<div class="summary-item"><span>${arField(p,"name")} — <span>${i.sizeLabel||"1 Kg"}</span> × ${i.qty}</span><strong>${money(linePrice(i,p)*i.qty)}</strong></div>`:""}).join("")+giftRow+`<div class="promo-box">${promoBox}</div><div class="summary-item"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>${discount>0?`<div class="summary-item promo-line"><span><span>Discount</span> (<span dir="ltr">${esc(appliedPromo.code)}</span>)</span><strong>−${money(discount)}</strong></div>`:""}<div class="summary-item"><span>Delivery Charges</span><strong>${money(DELIVERY_CHARGE)}</strong></div><div class="summary-total"><span>Total</span><strong>${money(total)}</strong></div>`}
+ let promoBox=appliedPromo&&appliedPromo.vip?vipBoxHTML():appliedPromo?`<div class="promo-applied"><span>🏷️ <b dir="ltr">${esc(appliedPromo.code)}</b> <span>applied</span></span><button type="button" onclick="removePromo()">Remove</button></div>`:`<div class="promo-row"><input id="promoInput" autocomplete="off" autocapitalize="characters" placeholder="${esc(t("Promo / VIP code"))}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyPromo()}"><button type="button" onclick="applyPromo(this)">Apply</button></div><div class="promo-msg${promoNote?" show":""}" id="promoMsg">${esc(promoNote)}</div>`;
+ document.getElementById("checkoutSummary").innerHTML=cart.map(i=>{let p=products.find(x=>String(x.id)===String(i.id));return p?`<div class="summary-item"><span>${arField(p,"name")} — <span>${i.sizeLabel||"1 Kg"}</span> × ${i.qty}</span><strong>${money(linePrice(i,p)*i.qty)}</strong></div>`:""}).join("")+giftRow+`<div class="promo-box">${promoBox}</div><div class="summary-item"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>${discount>0?`<div class="summary-item promo-line"><span>${appliedPromo.vip?`👑 <span>VIP discount</span>`:`<span>Discount</span> (<span dir="ltr">${esc(appliedPromo.code)}</span>)`}</span><strong>−${money(discount)}</strong></div>`:""}<div class="summary-item"><span>Delivery Charges</span><strong>${dc===0&&vipOf()?`<s class="vstk">${money(DELIVERY_CHARGE)}</s> <span class="vfree">${esc(t("FREE"))}</span>`:money(dc)}</strong></div>${vipOf()&&vipOf().giftPack?`<div class="summary-item"><span>🎁 <span>Gift pack</span></span><strong class="vfree">${esc(t("FREE"))}</strong></div>`:""}<div class="summary-total"><span>Total</span><strong>${money(total)}</strong></div>`}
 function closeCheckout(){document.getElementById("checkoutOverlay").style.display="none"}
 function backToCart(){closeCheckout();openCart()}
 function goShopping(target){closeCart();closeCheckout();let el=document.getElementById(target);if(el)el.scrollIntoView({behavior:"smooth"})}
@@ -1915,6 +1915,20 @@ let placingOrder=false;
 // ---- Promo codes (created in admin → Promo Codes; stored at promos/CODE) ----
 let appliedPromo=null; // {code,type:"percent"|"fixed",value,minSubtotal}
 const round2=n=>Math.round(n*100)/100;
+function phoneDigits9(x){let d=normDigits(x).replace(/\D/g,"");return d.slice(-9)}
+async function phoneHash(x){let d=phoneDigits9(x);if(d.length<9)return "";try{let b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("ambrosia-vip:"+d));return [...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,"0")).join("")}catch(e){return ""}}
+function vipOf(){return appliedPromo&&appliedPromo.vip?appliedPromo.vip:null}
+function vipBag(){let v=vipOf();return !!(v&&v.freeBag)}
+function curPay(){let c=document.querySelector('#checkoutForm input[name=paymethod]:checked');return c&&c.value==="card"&&cardPayAvailable()?"card":"cod"}
+function vipFreeDel(){let v=vipOf();return !!(v&&v.freeDelivery)}
+function vipBoxHTML(){let p=appliedPromo,v=p.vip,b=[];
+ if(Number(p.value)>0)b.push(p.type==="fixed"?t("{amt} off your coffee",{amt:money(p.value)}):t("{n}% off your coffee",{n:Number(p.value)}));
+ if(v.freeDelivery)b.push(t("Free delivery"));
+ if(v.giftPack)b.push(t("Gift pack with a handwritten card"));
+ if(v.freeBag)b.push(t("A free coffee of your choice"));
+ if(v.priority)b.push(t("Priority — packed & sent first"));
+ return `<div class="promo-applied"><span>👑 <b dir="ltr">${esc(p.code)}</b> <span>applied</span></span><button type="button" onclick="removePromo()">Remove</button></div><div class="vipt" data-no-i18n><div class="vh"><span class="vc">👑</span><div><b>${v.name?esc(t("Welcome back, {name}",{name:v.name})):esc(t("Welcome, VIP"))}</b><small>${esc(t("Your VIP benefits are on"))}</small></div></div><div class="vb">${b.map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`}
+document.addEventListener("change",e=>{if(e.target&&e.target.name==="paymethod"&&vipOf()){try{renderCheckout()}catch(_){}}});
 function promoDiscount(pr,subtotal){if(!pr)return 0;let v=Number(pr.value)||0;return round2(pr.type==="fixed"?Math.min(v,subtotal):subtotal*Math.min(v,100)/100)}
 async function checkPromo(code,subtotal){
  code=String(code||"").trim().toUpperCase().replace(/\s+/g,"");
@@ -1925,8 +1939,11 @@ async function checkPromo(code,subtotal){
  if(pr.expires){let end=new Date(pr.expires+"T23:59:59");if(!isNaN(end)&&Date.now()>end.getTime())return {ok:false,msg:t("This promo code has expired.")}}
  let min=Number(pr.minSubtotal||0);
  if(min&&subtotal<min)return {ok:false,msg:t("This code needs an order of at least {min}.",{min:money(min)})};
- let promo={code,type:pr.type==="fixed"?"fixed":"percent",value:Number(pr.value)||0,minSubtotal:min};
- let d=promoDiscount(promo,subtotal);if(!(d>0))return bad;
+ let vip=pr.vip?{name:String(pr.vipName||"").slice(0,40),freeDelivery:!!pr.freeDelivery,giftPack:!!pr.giftPack,freeBag:!!pr.freeBag,priority:!!pr.priority,phoneHash:String(pr.phoneHash||"")}:null;
+ let promo={code,type:pr.type==="fixed"?"fixed":"percent",value:Number(pr.value)||0,minSubtotal:min,vip};
+ let d=promoDiscount(promo,subtotal);
+ if(!(d>0)&&!(vip&&(vip.freeDelivery||vip.giftPack||vip.freeBag||vip.priority)))return bad;
+ if(vip&&vip.phoneHash){let ph=(document.querySelector("#checkoutForm [name=phone]")||{}).value||"";if(phoneDigits9(ph).length>=9&&(await phoneHash(ph))!==vip.phoneHash)return {ok:false,msg:t("This VIP code is for another customer. Please use the phone number it was sent to.")}}
  return {ok:true,promo,discount:d};
 }
 async function applyPromo(btn){
@@ -1936,9 +1953,9 @@ async function applyPromo(btn){
  let r=await checkPromo(inp.value,subtotal);
  if(btn){btn.disabled=false}
  if(!r.ok){if(msg){msg.textContent=r.msg;msg.classList.add("show")}return}
- appliedPromo=r.promo;renderCheckout();
+ appliedPromo=r.promo;renderCheckout();try{renderGiftBar()}catch(e){}
 }
-function removePromo(){appliedPromo=null;renderCheckout()}
+function removePromo(){appliedPromo=null;renderCheckout();try{renderGiftBar()}catch(e){}}
 window.applyPromo=applyPromo;window.removePromo=removePromo;
 // Pre-filled WhatsApp message so the customer can confirm with one tap.
 function orderWhatsAppLink(orderNo,items,total,form,promo,discount,payLabel,gift,giftOrder){
@@ -2049,7 +2066,7 @@ async function placeOrder(e){
  const form=new FormData(document.getElementById("checkoutForm")),orderNo=makeOrderNo();
  const payMethod=(form.get("paymethod")==="card"&&cardPayAvailable())?"card":"cod";form.delete("paymethod");
  const items=cart.map(i=>{let p=products.find(x=>String(x.id)===String(i.id));return p?{id:p.id,name:p.name,size:i.sizeLabel||"1 Kg",sizeKey:i.size||"kg1",price:linePrice(i,p),qty:i.qty}:null}).filter(Boolean);
- const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0);let promo=null,discount=0,total=subtotal+DELIVERY_CHARGE;
+ const subtotal=items.reduce((s,i)=>s+i.price*i.qty,0);let promo=null,discount=0,total=subtotal+DELIVERY_CHARGE,vip=null,dcOrder=DELIVERY_CHARGE;
  const giftOrder=form.get("isGift")==="yes",giftMessage=String(form.get("giftMessage")||"").trim().slice(0,150),giftTo=String(form.get("giftTo")||"").trim().slice(0,40),giftFrom=String(form.get("giftFrom")||"").trim().slice(0,40);["isGift","giftMessage","giftTo","giftFrom"].forEach(k=>form.delete(k));
  const btn=document.querySelector("#checkoutForm .place-order");
  placingOrder=true;if(btn){btn.disabled=true;btn.textContent=t("Placing order…")}
@@ -2057,7 +2074,12 @@ async function placeOrder(e){
  if(appliedPromo){
   const r=await checkPromo(appliedPromo.code,subtotal);
   if(!r.ok){appliedPromo=null;renderCheckout();done();alert(r.msg);return}
-  promo={code:r.promo.code,type:r.promo.type,value:r.promo.value};discount=r.discount;total=round2(subtotal-discount+DELIVERY_CHARGE);
+  discount=r.discount;promo=discount>0?{code:r.promo.code,type:r.promo.type,value:r.promo.value}:null;
+  if(r.promo.vip){vip=Object.assign({code:r.promo.code},r.promo.vip);
+   if(vip.phoneHash&&(await phoneHash(form.get("phone")||""))!==vip.phoneHash){appliedPromo=null;renderCheckout();done();alert(t("This VIP code is for another customer. Please use the phone number it was sent to."));return}
+   
+   if(vip.freeDelivery)dcOrder=0;}
+  total=round2(subtotal-discount+dcOrder);
  }
  // Free gift: the order qualifies on goods after discount. If no coffee was picked yet, offer the picker.
  let gift=null;
@@ -2092,15 +2114,15 @@ async function placeOrder(e){
   console.error("Stock update failed, placing order without deducting stock:",err);
   await returnStock(taken);taken=[];
  }
- const order={orderNo,customer:Object.fromEntries(form.entries()),items,total,subtotal,deliveryCharge:DELIVERY_CHARGE,...(promo?{promo,discount}:{}),...(gift?{gift}:{}),...(giftOrder?{giftOrder:true,...(giftMessage?{giftMessage}:{}),...(giftTo?{giftTo}:{}),...(giftFrom?{giftFrom}:{})}:{}),status:"New",lang:window.LANG||"en",created:new Date().toISOString(),paymentMethod:payMethod,...(payMethod==="card"?{paymentStatus:"unpaid"}:{}),...(window.__fbUid?{uid:window.__fbUid}:{}),stockDeducted:taken.length>0,stockTaken:taken.reduce((m,[id,key,n])=>{(m[id]=m[id]||{})[key]=n;return m},{})};
+ const order={orderNo,customer:Object.fromEntries(form.entries()),items,total,subtotal,deliveryCharge:dcOrder,...(promo?{promo,discount}:{}),...(vip?{vip:{code:vip.code,name:vip.name||"",discount:discount||0,freeDelivery:dcOrder===0,deliverySaved:dcOrder===0?DELIVERY_CHARGE:0,giftPack:!!vip.giftPack,freeBag:!!vip.freeBag,priority:!!vip.priority}}:{}),...(gift?{gift}:{}),...(giftOrder?{giftOrder:true,...(giftMessage?{giftMessage}:{}),...(giftTo?{giftTo}:{}),...(giftFrom?{giftFrom}:{})}:{}),status:"New",lang:window.LANG||"en",created:new Date().toISOString(),paymentMethod:payMethod,...(payMethod==="card"?{paymentStatus:"unpaid"}:{}),...(window.__fbUid?{uid:window.__fbUid}:{}),stockDeducted:taken.length>0,stockTaken:taken.reduce((m,[id,key,n])=>{(m[id]=m[id]||{})[key]=n;return m},{})};
  try{const oref=await db.ref("orders").push(order);done();cart=[];appliedPromo=null;save();
  clearGift();
  if(payMethod==="card"){rememberCardOrder(oref.key,orderNo,total,form.get("fullname"),orderWhatsAppLink(orderNo,items,total,form,promo,discount,"Card payment",gift,giftOrder));startCardPayment(oref.key);return}
- document.getElementById("checkoutContent").innerHTML=`<div class="success"><div class="success-icon">✓</div><h2>Order Confirmed</h2><p>${t("Thank you, {name}.",{name:esc(form.get("fullname")||t("Customer"))})}</p><p>${t("Your order {no} has been received.",{no:`<strong dir="ltr">#${orderNo}</strong>`})}</p><div class="cod-badge">💵&nbsp; <span>Cash on Delivery</span></div><div class="amount-callout"><span class="ac-label">Order Total</span><span class="ac-value">${money(total)}</span></div><div class="keep-ready">Please keep your phone nearby — our delivery team may call to confirm your address before arrival.</div><a class="wa-confirm" href="${orderWhatsAppLink(orderNo,items,total,form,promo,discount,"",gift,giftOrder)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.29-.15-1.7-.84-1.97-.93-.26-.1-.46-.15-.65.15-.2.29-.75.93-.92 1.12-.17.2-.34.22-.63.08-.29-.15-1.22-.45-2.32-1.43-.86-.76-1.44-1.71-1.6-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.48.1-.2.05-.37-.02-.51-.08-.15-.65-1.57-.9-2.15-.24-.57-.48-.5-.65-.5-.17-.01-.36-.01-.56-.01s-.51.08-.78.37c-.26.29-1.02 1-1.02 2.43s1.05 2.82 1.19 3.01c.15.2 2.06 3.14 4.99 4.4.7.3 1.24.48 1.67.61.7.22 1.33.19 1.84.12.56-.08 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.37-.07-.12-.26-.19-.55-.34z"/><path d="M12.02 2C6.5 2 2.03 6.44 2.03 11.9c0 1.87.52 3.63 1.44 5.14L2 22l5.13-1.34a10.05 10.05 0 0 0 4.89 1.24h.01c5.52 0 9.99-4.44 9.99-9.9C22 6.44 17.54 2 12.02 2Z"/></svg>Confirm on WhatsApp</a><button class="checkout" onclick="closeCheckout()">Continue Shopping</button></div>`}catch(err){await returnStock(taken);done();alert(t("Order could not be sent. Please try again."));console.error(err)}
+ document.getElementById("checkoutContent").innerHTML=`<div class="success"><div class="success-icon">✓</div><h2>Order Confirmed</h2><p>${t("Thank you, {name}.",{name:esc(form.get("fullname")||t("Customer"))})}</p><p>${t("Your order {no} has been received.",{no:`<strong dir="ltr">#${orderNo}</strong>`})}</p>${vip?`<div class="vipt" style="text-align:left;margin:14px 0" data-no-i18n><div class="vh"><span class="vc">👑</span><div><b>${esc(t("VIP order"))}</b><small>${esc(t("You saved {amt} today",{amt:money(discount+(DELIVERY_CHARGE-dcOrder))}))}</small></div></div></div>`:""}<div class="cod-badge">💵&nbsp; <span>Cash on Delivery</span></div><div class="amount-callout"><span class="ac-label">Order Total</span><span class="ac-value">${money(total)}</span></div><div class="keep-ready">Please keep your phone nearby — our delivery team may call to confirm your address before arrival.</div><a class="wa-confirm" href="${orderWhatsAppLink(orderNo,items,total,form,promo,discount,"",gift,giftOrder)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.29-.15-1.7-.84-1.97-.93-.26-.1-.46-.15-.65.15-.2.29-.75.93-.92 1.12-.17.2-.34.22-.63.08-.29-.15-1.22-.45-2.32-1.43-.86-.76-1.44-1.71-1.6-2-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.48.1-.2.05-.37-.02-.51-.08-.15-.65-1.57-.9-2.15-.24-.57-.48-.5-.65-.5-.17-.01-.36-.01-.56-.01s-.51.08-.78.37c-.26.29-1.02 1-1.02 2.43s1.05 2.82 1.19 3.01c.15.2 2.06 3.14 4.99 4.4.7.3 1.24.48 1.67.61.7.22 1.33.19 1.84.12.56-.08 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.37-.07-.12-.26-.19-.55-.34z"/><path d="M12.02 2C6.5 2 2.03 6.44 2.03 11.9c0 1.87.52 3.63 1.44 5.14L2 22l5.13-1.34a10.05 10.05 0 0 0 4.89 1.24h.01c5.52 0 9.99-4.44 9.99-9.9C22 6.44 17.54 2 12.02 2Z"/></svg>Confirm on WhatsApp</a><button class="checkout" onclick="closeCheckout()">Continue Shopping</button></div>`}catch(err){await returnStock(taken);done();alert(t("Order could not be sent. Please try again."));console.error(err)}
 }
 // ================= Free gift =================
 function cartSubtotal(){return cart.reduce((a,i)=>a+linePrice(i)*i.qty,0)}
-function giftEligible(goods){return GIFT_MIN>0&&goods>=GIFT_MIN-0.001}
+function giftEligible(goods){return vipBag()||(GIFT_MIN>0&&goods>=GIFT_MIN-0.001)}
 function giftPacksFree(p,key){let n=packsLeft(p.id,key);return n===Infinity?Infinity:n-cartPacks(p.id,key)}
 function giftOptions(){let out=[];products.forEach(p=>{let sz=getSizes(p).filter(z=>GIFT_SIZES.includes(z.key));if(!sz.length)return;out.push({p,sizes:sz.map(z=>({s:z,ok:giftPacksFree(p,z.key)>=1}))})});return out}
 function validGift(){if(!giftChoice)return null;let p=products.find(x=>String(x.id)===String(giftChoice.id));if(!p)return null;let z=getSizes(p).find(x=>x.key===giftChoice.size&&GIFT_SIZES.includes(x.key));if(!z||giftPacksFree(p,z.key)<1)return null;return {p,s:z}}
@@ -2108,7 +2130,7 @@ function setGift(id,key){giftChoice={id:String(id),size:key};try{sessionStorage.
 function clearGift(){giftChoice=null;try{sessionStorage.removeItem("ambrosia_gift")}catch(e){}}
 function renderGiftBar(){
  let el=document.getElementById("giftBar");if(!el)return;
- if(!GIFT_MIN||!cart.length){el.style.display="none";el.innerHTML="";return}
+ if((!GIFT_MIN&&!vipBag())||!cart.length){el.style.display="none";el.innerHTML="";return}
  let sub=cartSubtotal();el.style.display="";
  if(!giftEligible(sub)){
   let pct=Math.max(3,Math.min(100,Math.round(sub/GIFT_MIN*100)));
@@ -2121,7 +2143,7 @@ function renderGiftBar(){
   :`<div class="gb-t">${esc(t("You've unlocked a free coffee! 🎉"))}</div><button type="button" class="gb-btn" onclick="openGiftPicker()">${esc(t("Choose your free coffee"))} →</button>`;
 }
 function giftSummaryHTML(goods){
- if(!GIFT_MIN)return "";
+ if(!GIFT_MIN&&!vipBag())return "";
  if(!giftEligible(goods))return `<div class="summary-item gift-line muted"><span>🎁 ${t("Add {amt} more and get a FREE coffee of your choice",{amt:money(GIFT_MIN-goods)})}</span></div>`;
  let g=validGift();
  return g?`<div class="summary-item gift-line"><span>🎁 ${esc(t("Free gift"))}: ${esc(arField(g.p,"name"))} — <span>${esc(t(g.s.label))}</span> <button type="button" class="gb-link" onclick="openGiftPicker()">${esc(t("Change"))}</button></span><strong>${esc(t("FREE"))}</strong></div>`
@@ -2912,6 +2934,18 @@ html body .coll-cap b{font-weight:700!important;color:#f2cf8f!important;text-sha
 html body .coll-cap i{opacity:1!important;color:#fff!important;text-shadow:0 1px 6px rgba(0,0,0,.6)!important}
 html body .coll-cap u s{font-weight:700!important;color:#3a2614!important;background:#f2cf8f!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html[dir=rtl] body .coll-cap b{letter-spacing:0!important}
+</style>
+<style id="vip-2026-12">
+.vipt{margin:10px 0 2px;border-radius:16px;padding:14px;background:radial-gradient(120% 140% at 0% 0%,#3a2e22,#14100c 65%);color:#f3eadf;border:1px solid #6b5436;box-shadow:0 10px 24px -12px rgba(0,0,0,.5)}
+.vipt .vh{display:flex;align-items:center;gap:10px}.vipt .vc{width:38px;height:38px;border-radius:50%;background:linear-gradient(180deg,#f0d394,#c48a3b);display:grid;place-items:center;font-size:18px;flex:none}
+.vipt b{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;font-size:19px;color:#f0d394;display:block;line-height:1.15}.vipt small{display:block;font-size:12px;color:#cfc3b4;margin-top:2px}
+.vipt .vb{margin-top:10px;display:grid;gap:6px}.vipt .vb div{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:#f3eadf}
+.vipt .vb div:before{content:"✓";width:20px;height:20px;border-radius:50%;background:rgba(92,194,138,.22);color:#7fd6a4;display:grid;place-items:center;font-size:11px;flex:none}
+.vstk{color:#a89c8e;font-weight:600;margin-right:4px}.vfree{color:#2c7a3c!important;font-weight:800}
+[dir=rtl] .vipt{text-align:right!important}[dir=rtl] .vstk{margin:0 0 0 4px}
+#checkoutForm .field,#checkoutForm .field-grid,.checkout-layout>*,#checkoutForm{min-width:0;max-width:100%}
+@media(max-width:760px){.checkout-layout{grid-template-columns:minmax(0,1fr)!important}}
+#checkoutForm input,#checkoutForm select,#checkoutForm textarea{max-width:100%;box-sizing:border-box}
 </style>
 </body>
 </html>
