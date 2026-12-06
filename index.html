@@ -455,7 +455,7 @@ const AR_TEXT=new Map(Object.entries({
  "Espresso":"إسبريسو",
  "200g":"200 غ","250g":"250 غ","1 Kg":"1 كغ",
  // cart
- "Your Cart":"سلة التسوق","Promo / VIP code":"رمز الخصم / VIP","VIP discount":"خصم VIP","Gift pack":"تغليف هدية","FREE":"مجاناً","Welcome back, {name}":"أهلاً بعودتك، {name}","Welcome, VIP":"أهلاً بك، عميل VIP","Your VIP benefits are on":"مزايا VIP الخاصة بك مفعّلة","{n}% off your coffee":"خصم {n}% على قهوتك","{amt} off your coffee":"خصم {amt} على قهوتك","Free delivery":"توصيل مجاني","Free delivery is for cash on delivery":"التوصيل المجاني للدفع عند الاستلام","Gift pack with a handwritten card":"تغليف هدية مع بطاقة مكتوبة بخط اليد","A free coffee of your choice":"قهوة مجانية من اختيارك","Priority — packed & sent first":"أولوية — نجهّز طلبك ونرسله أولاً","This VIP code is for another customer. Please use the phone number it was sent to.":"رمز VIP هذا لعميل آخر. يرجى استخدام رقم الهاتف الذي أُرسل إليه.","VIP order":"طلب VIP","You saved {amt} today":"وفّرت {amt} اليوم","Subtotal":"المجموع الفرعي","Delivery Charges: AED 30.00":"رسوم التوصيل: 30.00 د.إ","Delivery Charges: {amt}":"رسوم التوصيل: {amt}","We accept":"نقبل","Secure card payments by Ziina":"دفع آمن بالبطاقة عبر Ziina","We accept Cash on Delivery and card payments (Visa, Mastercard, Apple Pay).":"نقبل الدفع عند الاستلام والدفع بالبطاقة (Visa وMastercard وApple Pay).",
+ "Your Cart":"سلة التسوق","Promo / VIP code":"رمز الخصم / VIP","VIP discount":"خصم VIP","Gift pack":"تغليف هدية","FREE":"مجاناً","Welcome back, {name}":"أهلاً بعودتك، {name}","Welcome, VIP":"أهلاً بك، عميل VIP","Your VIP benefits are on":"مزايا VIP الخاصة بك مفعّلة","{n}% off your coffee":"خصم {n}% على قهوتك","{amt} off your coffee":"خصم {amt} على قهوتك","Free delivery":"توصيل مجاني","Free delivery is for cash on delivery":"التوصيل المجاني للدفع عند الاستلام","Gift pack with a handwritten card":"تغليف هدية مع بطاقة مكتوبة بخط اليد","A free coffee of your choice":"قهوة مجانية من اختيارك","A free coffee of your choice on orders over {amt}":"قهوة مجانية من اختيارك للطلبات فوق {amt}","Priority — packed & sent first":"أولوية — نجهّز طلبك ونرسله أولاً","This VIP code is for another customer. Please use the phone number it was sent to.":"رمز VIP هذا لعميل آخر. يرجى استخدام رقم الهاتف الذي أُرسل إليه.","VIP order":"طلب VIP","You saved {amt} today":"وفّرت {amt} اليوم","Subtotal":"المجموع الفرعي","Delivery Charges: AED 30.00":"رسوم التوصيل: 30.00 د.إ","Delivery Charges: {amt}":"رسوم التوصيل: {amt}","We accept":"نقبل","Secure card payments by Ziina":"دفع آمن بالبطاقة عبر Ziina","We accept Cash on Delivery and card payments (Visa, Mastercard, Apple Pay).":"نقبل الدفع عند الاستلام والدفع بالبطاقة (Visa وMastercard وApple Pay).",
  "Proceed to Checkout":"إتمام الطلب","← Continue Shopping / Browse Categories":"متابعة التسوق / تصفّح المجموعات →",
  "Your cart is empty.":"سلتك فارغة.","Remove":"إزالة",
  "Now out of stock — please remove":"نفدت الكمية — يرجى الإزالة",
@@ -1925,7 +1925,7 @@ function vipBoxHTML(){let p=appliedPromo,v=p.vip,b=[];
  if(Number(p.value)>0)b.push(p.type==="fixed"?t("{amt} off your coffee",{amt:money(p.value)}):t("{n}% off your coffee",{n:Number(p.value)}));
  if(v.freeDelivery)b.push(t("Free delivery"));
  if(v.giftPack)b.push(t("Gift pack with a handwritten card"));
- if(v.freeBag)b.push(t("A free coffee of your choice"));
+ if(v.freeBag)b.push(Number(v.freeBagMin)>0?t("A free coffee of your choice on orders over {amt}",{amt:money(v.freeBagMin)}):t("A free coffee of your choice"));
  if(v.priority)b.push(t("Priority — packed & sent first"));
  return `<div class="promo-applied"><span>👑 <b dir="ltr">${esc(p.code)}</b> <span>applied</span></span><button type="button" onclick="removePromo()">Remove</button></div><div class="vipt" data-no-i18n><div class="vh"><span class="vc">👑</span><div><b>${v.name?esc(t("Welcome back, {name}",{name:v.name})):esc(t("Welcome, VIP"))}</b><small>${esc(t("Your VIP benefits are on"))}</small></div></div><div class="vb">${b.map(x=>`<div>${esc(x)}</div>`).join("")}</div></div>`}
 document.addEventListener("change",e=>{if(e.target&&e.target.name==="paymethod"&&vipOf()){try{renderCheckout()}catch(_){}}});
@@ -1939,7 +1939,7 @@ async function checkPromo(code,subtotal){
  if(pr.expires){let end=new Date(pr.expires+"T23:59:59");if(!isNaN(end)&&Date.now()>end.getTime())return {ok:false,msg:t("This promo code has expired.")}}
  let min=Number(pr.minSubtotal||0);
  if(min&&subtotal<min)return {ok:false,msg:t("This code needs an order of at least {min}.",{min:money(min)})};
- let vip=pr.vip?{name:String(pr.vipName||"").slice(0,40),freeDelivery:!!pr.freeDelivery,giftPack:!!pr.giftPack,freeBag:!!pr.freeBag,priority:!!pr.priority,phoneHash:String(pr.phoneHash||"")}:null;
+ let vip=pr.vip?{name:String(pr.vipName||"").slice(0,40),freeDelivery:!!pr.freeDelivery,giftPack:!!pr.giftPack,freeBag:!!pr.freeBag,freeBagMin:Math.max(0,Math.min(5000,Number(pr.freeBagMin)||0)),noGift:!!pr.noGift&&!pr.freeBag,priority:!!pr.priority,phoneHash:String(pr.phoneHash||"")}:null;
  let promo={code,type:pr.type==="fixed"?"fixed":"percent",value:Number(pr.value)||0,minSubtotal:min,vip};
  let d=promoDiscount(promo,subtotal);
  if(!(d>0)&&!(vip&&(vip.freeDelivery||vip.giftPack||vip.freeBag||vip.priority)))return bad;
@@ -2114,7 +2114,7 @@ async function placeOrder(e){
   console.error("Stock update failed, placing order without deducting stock:",err);
   await returnStock(taken);taken=[];
  }
- const order={orderNo,customer:Object.fromEntries(form.entries()),items,total,subtotal,deliveryCharge:dcOrder,...(promo?{promo,discount}:{}),...(vip?{vip:{code:vip.code,name:vip.name||"",discount:discount||0,freeDelivery:dcOrder===0,deliverySaved:dcOrder===0?DELIVERY_CHARGE:0,giftPack:!!vip.giftPack,freeBag:!!vip.freeBag,priority:!!vip.priority}}:{}),...(gift?{gift}:{}),...(giftOrder?{giftOrder:true,...(giftMessage?{giftMessage}:{}),...(giftTo?{giftTo}:{}),...(giftFrom?{giftFrom}:{})}:{}),status:"New",lang:window.LANG||"en",created:new Date().toISOString(),paymentMethod:payMethod,...(payMethod==="card"?{paymentStatus:"unpaid"}:{}),...(window.__fbUid?{uid:window.__fbUid}:{}),stockDeducted:taken.length>0,stockTaken:taken.reduce((m,[id,key,n])=>{(m[id]=m[id]||{})[key]=n;return m},{})};
+ const order={orderNo,customer:Object.fromEntries(form.entries()),items,total,subtotal,deliveryCharge:dcOrder,...(promo?{promo,discount}:{}),...(vip?{vip:{code:vip.code,name:vip.name||"",discount:discount||0,freeDelivery:dcOrder===0,deliverySaved:dcOrder===0?DELIVERY_CHARGE:0,giftPack:!!vip.giftPack,freeBag:!!vip.freeBag&&!!gift,priority:!!vip.priority}}:{}),...(gift?{gift}:{}),...(giftOrder?{giftOrder:true,...(giftMessage?{giftMessage}:{}),...(giftTo?{giftTo}:{}),...(giftFrom?{giftFrom}:{})}:{}),status:"New",lang:window.LANG||"en",created:new Date().toISOString(),paymentMethod:payMethod,...(payMethod==="card"?{paymentStatus:"unpaid"}:{}),...(window.__fbUid?{uid:window.__fbUid}:{}),stockDeducted:taken.length>0,stockTaken:taken.reduce((m,[id,key,n])=>{(m[id]=m[id]||{})[key]=n;return m},{})};
  try{const oref=await db.ref("orders").push(order);done();cart=[];appliedPromo=null;save();
  clearGift();
  if(payMethod==="card"){rememberCardOrder(oref.key,orderNo,total,form.get("fullname"),orderWhatsAppLink(orderNo,items,total,form,promo,discount,"Card payment",gift,giftOrder));startCardPayment(oref.key);return}
@@ -2122,7 +2122,8 @@ async function placeOrder(e){
 }
 // ================= Free gift =================
 function cartSubtotal(){return cart.reduce((a,i)=>a+linePrice(i)*i.qty,0)}
-function giftEligible(goods){return vipBag()||(GIFT_MIN>0&&goods>=GIFT_MIN-0.001)}
+function giftMinEff(){let v=vipOf();if(v&&v.freeBag){let m=Number(v.freeBagMin)||0;return GIFT_MIN>0?Math.min(m,GIFT_MIN):m}return GIFT_MIN}
+function giftEligible(goods){let v=vipOf();if(v&&v.noGift)return false;if(v&&v.freeBag){let m=giftMinEff();return m<=0||goods>=m-0.001}return GIFT_MIN>0&&goods>=GIFT_MIN-0.001}
 function giftPacksFree(p,key){let n=packsLeft(p.id,key);return n===Infinity?Infinity:n-cartPacks(p.id,key)}
 function giftOptions(){let out=[];products.forEach(p=>{let sz=getSizes(p).filter(z=>GIFT_SIZES.includes(z.key));if(!sz.length)return;out.push({p,sizes:sz.map(z=>({s:z,ok:giftPacksFree(p,z.key)>=1}))})});return out}
 function validGift(){if(!giftChoice)return null;let p=products.find(x=>String(x.id)===String(giftChoice.id));if(!p)return null;let z=getSizes(p).find(x=>x.key===giftChoice.size&&GIFT_SIZES.includes(x.key));if(!z||giftPacksFree(p,z.key)<1)return null;return {p,s:z}}
@@ -2130,21 +2131,21 @@ function setGift(id,key){giftChoice={id:String(id),size:key};try{sessionStorage.
 function clearGift(){giftChoice=null;try{sessionStorage.removeItem("ambrosia_gift")}catch(e){}}
 function renderGiftBar(){
  let el=document.getElementById("giftBar");if(!el)return;
- if((!GIFT_MIN&&!vipBag())||!cart.length){el.style.display="none";el.innerHTML="";return}
+ if((!GIFT_MIN&&!vipBag())||!cart.length||(vipOf()&&vipOf().noGift)){el.style.display="none";el.innerHTML="";return}
  let sub=cartSubtotal();el.style.display="";
  if(!giftEligible(sub)){
-  let pct=Math.max(3,Math.min(100,Math.round(sub/GIFT_MIN*100)));
+  let pct=Math.max(3,Math.min(100,Math.round(sub/giftMinEff()*100)));
   el.className="gift-bar";
-  el.innerHTML=`<div class="gb-t">🎁 ${t("Add {amt} more and get a FREE coffee of your choice",{amt:`<b>${money(GIFT_MIN-sub)}</b>`})}</div><div class="gb-track"><i style="width:${pct}%"></i></div><small>${esc(t("{cur} of {min}",{cur:money(sub),min:money(GIFT_MIN)}))} · 200g / 250g</small>`;
+  el.innerHTML=`<div class="gb-t">🎁 ${t("Add {amt} more and get a FREE coffee of your choice",{amt:`<b>${money(giftMinEff()-sub)}</b>`})}</div><div class="gb-track"><i style="width:${pct}%"></i></div><small>${esc(t("{cur} of {min}",{cur:money(sub),min:money(giftMinEff())}))} · 200g / 250g</small>`;
   return;
  }
  let g=validGift();el.className="gift-bar done";
  el.innerHTML=g?`<div class="gb-t">🎁 ${esc(t("Your free gift"))}: <b>${esc(arField(g.p,"name"))} · ${esc(t(g.s.label))}</b></div><button type="button" class="gb-link" onclick="openGiftPicker()">${esc(t("Change"))}</button>`
   :`<div class="gb-t">${esc(t("You've unlocked a free coffee! 🎉"))}</div><button type="button" class="gb-btn" onclick="openGiftPicker()">${esc(t("Choose your free coffee"))} →</button>`;
 }
-function giftSummaryHTML(goods){
+function giftSummaryHTML(goods){if(vipOf()&&vipOf().noGift)return "";
  if(!GIFT_MIN&&!vipBag())return "";
- if(!giftEligible(goods))return `<div class="summary-item gift-line muted"><span>🎁 ${t("Add {amt} more and get a FREE coffee of your choice",{amt:money(GIFT_MIN-goods)})}</span></div>`;
+ if(!giftEligible(goods))return `<div class="summary-item gift-line muted"><span>🎁 ${t("Add {amt} more and get a FREE coffee of your choice",{amt:money(giftMinEff()-goods)})}</span></div>`;
  let g=validGift();
  return g?`<div class="summary-item gift-line"><span>🎁 ${esc(t("Free gift"))}: ${esc(arField(g.p,"name"))} — <span>${esc(t(g.s.label))}</span> <button type="button" class="gb-link" onclick="openGiftPicker()">${esc(t("Change"))}</button></span><strong>${esc(t("FREE"))}</strong></div>`
   :`<div class="summary-item gift-line"><button type="button" class="gb-btn" onclick="openGiftPicker()">🎁 ${esc(t("Choose your free coffee"))} →</button></div>`;
