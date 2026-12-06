@@ -1899,7 +1899,7 @@ function renderCheckout(){let subtotal=cart.reduce((s,i)=>s+linePrice(i)*i.qty,0
  let promoNote="";
  if(appliedPromo&&appliedPromo.minSubtotal&&subtotal<appliedPromo.minSubtotal){promoNote=t("This code needs an order of at least {min}.",{min:money(appliedPromo.minSubtotal)});appliedPromo=null}
  let discount=promoDiscount(appliedPromo,subtotal),dc=vipFreeDel()?0:DELIVERY_CHARGE,total=round2(subtotal-discount+dc);
- let giftRow=giftSummaryHTML(subtotal-discount);
+ let giftRow=giftSummaryHTML(vipOf()?subtotal:subtotal-discount);
  let promoBox=appliedPromo&&appliedPromo.vip?vipBoxHTML():appliedPromo?`<div class="promo-applied"><span>🏷️ <b dir="ltr">${esc(appliedPromo.code)}</b> <span>applied</span></span><button type="button" onclick="removePromo()">Remove</button></div>`:`<div class="promo-row"><input id="promoInput" autocomplete="off" autocapitalize="characters" placeholder="${esc(t("Promo / VIP code"))}" onkeydown="if(event.key==='Enter'){event.preventDefault();applyPromo()}"><button type="button" onclick="applyPromo(this)">Apply</button></div><div class="promo-msg${promoNote?" show":""}" id="promoMsg">${esc(promoNote)}</div>`;
  document.getElementById("checkoutSummary").innerHTML=cart.map(i=>{let p=products.find(x=>String(x.id)===String(i.id));return p?`<div class="summary-item"><span>${arField(p,"name")} — <span>${i.sizeLabel||"1 Kg"}</span> × ${i.qty}</span><strong>${money(linePrice(i,p)*i.qty)}</strong></div>`:""}).join("")+giftRow+`<div class="promo-box">${promoBox}</div><div class="summary-item"><span>Subtotal</span><strong>${money(subtotal)}</strong></div>${discount>0?`<div class="summary-item promo-line"><span>${appliedPromo.vip?`👑 <span>VIP discount</span>`:`<span>Discount</span> (<span dir="ltr">${esc(appliedPromo.code)}</span>)`}</span><strong>−${money(discount)}</strong></div>`:""}<div class="summary-item"><span>Delivery Charges</span><strong>${dc===0&&vipOf()?`<s class="vstk">${money(DELIVERY_CHARGE)}</s> <span class="vfree">${esc(t("FREE"))}</span>`:money(dc)}</strong></div>${vipOf()&&vipOf().giftPack?`<div class="summary-item"><span>🎁 <span>Gift pack</span></span><strong class="vfree">${esc(t("FREE"))}</strong></div>`:""}<div class="summary-total"><span>Total</span><strong>${money(total)}</strong></div>`}
 function closeCheckout(){document.getElementById("checkoutOverlay").style.display="none"}
@@ -2083,7 +2083,7 @@ async function placeOrder(e){
  }
  // Free gift: the order qualifies on goods after discount. If no coffee was picked yet, offer the picker.
  let gift=null;
- if(giftEligible(subtotal-discount)){
+ if(giftEligible(vipOf()?subtotal:subtotal-discount)){
   let g=validGift();
   if(!g){done();if(confirm(t("Your order gets a free coffee. Choose it now?"))){openGiftPicker();return}}
   else gift={id:g.p.id,name:g.p.name,size:g.s.label,sizeKey:g.s.key,qty:1,price:0};
