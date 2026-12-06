@@ -455,7 +455,7 @@ const AR_TEXT=new Map(Object.entries({
  "Espresso":"إسبريسو",
  "200g":"200 غ","250g":"250 غ","1 Kg":"1 كغ",
  // cart
- "Your Cart":"سلة التسوق","Promo / VIP code":"رمز الخصم / VIP","VIP discount":"خصم VIP","Gift pack":"تغليف هدية","FREE":"مجاناً","Welcome back, {name}":"أهلاً بعودتك، {name}","Welcome, VIP":"أهلاً بك، عميل VIP","Your VIP benefits are on":"مزايا VIP الخاصة بك مفعّلة","{n}% off your coffee":"خصم {n}% على قهوتك","{amt} off your coffee":"خصم {amt} على قهوتك","Free delivery":"توصيل مجاني","Free delivery on orders over {amt}":"توصيل مجاني للطلبات فوق {amt}","Add {amt} more for FREE delivery":"أضف {amt} واحصل على توصيل مجاني","Free delivery is for cash on delivery":"التوصيل المجاني للدفع عند الاستلام","Gift pack with a handwritten card":"تغليف هدية مع بطاقة مكتوبة بخط اليد","A free coffee of your choice":"قهوة مجانية من اختيارك","A free coffee of your choice on orders over {amt}":"قهوة مجانية من اختيارك للطلبات فوق {amt}","Priority — packed & sent first":"أولوية — نجهّز طلبك ونرسله أولاً","This VIP code is for another customer. Please use the phone number it was sent to.":"رمز VIP هذا لعميل آخر. يرجى استخدام رقم الهاتف الذي أُرسل إليه.","VIP order":"طلب VIP","You saved {amt} today":"وفّرت {amt} اليوم","Subtotal":"المجموع الفرعي","Delivery Charges: AED 30.00":"رسوم التوصيل: 30.00 د.إ","Delivery Charges: {amt}":"رسوم التوصيل: {amt}","We accept":"نقبل","Secure card payments by Ziina":"دفع آمن بالبطاقة عبر Ziina","We accept Cash on Delivery and card payments (Visa, Mastercard, Apple Pay).":"نقبل الدفع عند الاستلام والدفع بالبطاقة (Visa وMastercard وApple Pay).",
+ "Your Cart":"سلة التسوق","Promo / VIP code":"رمز الخصم / VIP","VIP discount":"خصم VIP","Gift pack":"تغليف هدية","FREE":"مجاناً","Welcome back, {name}":"أهلاً بعودتك، {name}","Welcome, VIP":"أهلاً بك، عميل VIP","Your VIP benefits are on":"مزايا VIP الخاصة بك مفعّلة","{n}% off your coffee":"خصم {n}% على قهوتك","{amt} off your coffee":"خصم {amt} على قهوتك","Free delivery":"توصيل مجاني","Free delivery on orders over {amt}":"توصيل مجاني للطلبات فوق {amt}","Add {amt} more for FREE delivery":"أضف {amt} واحصل على توصيل مجاني","Free delivery is for cash on delivery":"التوصيل المجاني للدفع عند الاستلام","Gift pack with a handwritten card":"تغليف هدية مع بطاقة مكتوبة بخط اليد","A free coffee of your choice":"قهوة مجانية من اختيارك","A free coffee of your choice on orders over {amt}":"قهوة مجانية من اختيارك للطلبات فوق {amt}","Priority — packed & sent first":"أولوية — نجهّز طلبك ونرسله أولاً","This VIP code is for another customer. Please use the phone number it was sent to.":"رمز VIP هذا لعميل آخر. يرجى استخدام رقم الهاتف الذي أُرسل إليه.","VIP order":"طلب VIP","You saved {amt} today":"وفّرت {amt} اليوم","Subtotal":"المجموع الفرعي","Delivery Charges: AED 30.00":"رسوم التوصيل: 30.00 د.إ","Delivery Charges: {amt}":"رسوم التوصيل: {amt}","Delivery: FREE":"التوصيل: مجاني","FREE delivery unlocked! 🎉":"🎉 حصلت على توصيل مجاني!","We accept":"نقبل","Secure card payments by Ziina":"دفع آمن بالبطاقة عبر Ziina","We accept Cash on Delivery and card payments (Visa, Mastercard, Apple Pay).":"نقبل الدفع عند الاستلام والدفع بالبطاقة (Visa وMastercard وApple Pay).",
  "Proceed to Checkout":"إتمام الطلب","← Continue Shopping / Browse Categories":"متابعة التسوق / تصفّح المجموعات →",
  "Your cart is empty.":"سلتك فارغة.","Remove":"إزالة",
  "Now out of stock — please remove":"نفدت الكمية — يرجى الإزالة",
@@ -857,7 +857,8 @@ html[dir=rtl] .qz-h,html[dir=rtl] .qz-n{font-family:'Amiri',serif}
 }
 @media(max-width:760px){.hero.has-quiz .quiz-open{width:100%;margin-top:10px}.qz-opts button{min-height:78px;font-size:11.5px}}
 
-/* free gift bar (cart) */
+/* free delivery bar (cart) */ .gift-bar.del-bar{background:linear-gradient(135deg,#eef5f3,#e2efeb);border-color:#c6ddd5;margin-top:10px}.gift-bar.del-bar .gb-t{color:#24453f}.gift-bar.del-bar .gb-t b{color:#1f6a5a}.del-bar .gb-track{background:#d5e6e0}.del-bar .gb-track i{background:linear-gradient(90deg,#2f5d57,#4f8a7f)}.gift-bar.del-bar small{color:#4f6f68}.gift-bar.del-bar.done{display:block}
+ /* free gift bar (cart) */
 .gift-bar{margin:14px 0 4px;background:linear-gradient(135deg,#fff6e7,#fbecd6);border:1px solid #f0d9b4;border-radius:16px;padding:13px 15px}
 .gift-bar .gb-t{font-size:13px;font-weight:600;color:#5b3d1c;line-height:1.45}.gift-bar .gb-t b{color:#9a4a1c}
 .gb-track{height:9px;border-radius:6px;background:#f1e1c8;margin:9px 0 6px;overflow:hidden}.gb-track i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#c49351,#e2a64f);transition:width .4s}
@@ -1113,7 +1114,7 @@ html[dir=rtl] .gc-to,html[dir=rtl] .gc-m,html[dir=rtl] .gc-fr{font-family:'Amiri
 </div></div><div class="overlay" id="giftOverlay" onclick="if(event.target===this)closeGiftPicker()"><div class="drawer gift-drawer"><div class="drawer-head"><h3>Choose your free coffee (200g or 250g)</h3><button class="close" onclick="closeGiftPicker()">×</button></div><p class="gp-sub">Pick any coffee — it's on us.</p><div id="giftList"></div></div></div><div class="overlay" id="sizeOverlay" onclick="if(event.target===this)closeSizePicker()"><div class="drawer" style="max-width:520px"><div class="drawer-head"><h3 id="sizePickerTitle">Choose Size</h3><button class="close" onclick="closeSizePicker()">×</button></div><div id="sizePickerProduct"></div><div id="sizeOptions" style="display:grid;gap:10px;margin-top:16px"></div></div></div><div class="overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
 <div class="drawer">
 <div class="drawer-head"><h3>Your Cart</h3><button class="close" onclick="closeCart()">×</button></div>
-<div id="giftBar" class="gift-bar" style="display:none"></div>
+<div id="giftBar" class="gift-bar" style="display:none"></div> <div id="delBar" class="gift-bar del-bar" style="display:none"></div>
 <div id="cartItems"></div>
 <div class="total"><span>Subtotal</span><strong id="cartTotal">AED 0.00</strong></div>
 <div id="cartDeliveryNote" style="font-size:12px;color:#8a7a6a;margin:8px 0 14px;text-align:right">Delivery Charges: AED 30.00</div>
@@ -1197,7 +1198,7 @@ else{window.__fbHandlers.authReady=attachCartListener;}
 function applySettings(s){
  if(!s)return;
  {let dc=Number(s.deliveryCharge);if(s.deliveryCharge!==undefined&&s.deliveryCharge!==""&&isFinite(dc)&&dc>=0&&dc<=500&&dc!==DELIVERY_CHARGE){DELIVERY_CHARGE=Math.round(dc*100)/100;try{updateDeliveryTexts()}catch(e){}}}
- {let f=Number(s.freeDeliveryMin);let nf=(isFinite(f)&&f>0&&f<100000)?Math.round(f*100)/100:0;if(nf!==FREE_DEL_MIN){FREE_DEL_MIN=nf;try{let co=document.getElementById("checkoutOverlay");if(co&&co.style.display==="block"&&document.getElementById("checkoutSummary"))renderCheckout()}catch(e){}}}  CARD_PAY=String(s.cardpay||"off");try{updatePayOptions()}catch(e){}
+ {let f=Number(s.freeDeliveryMin);let nf=(isFinite(f)&&f>0&&f<100000)?Math.round(f*100)/100:0;if(nf!==FREE_DEL_MIN){FREE_DEL_MIN=nf;try{renderDelBar()}catch(e){}try{let co=document.getElementById("checkoutOverlay");if(co&&co.style.display==="block"&&document.getElementById("checkoutSummary"))renderCheckout()}catch(e){}}}  CARD_PAY=String(s.cardpay||"off");try{updatePayOptions()}catch(e){}
  try{applyHomeOrder(s.homeOrder)}catch(e){}
  {let on=String(s.originGroups||"on")!=="off",ord=String(s.originOrder||"").split("|").map(x=>x.trim()).filter(Boolean),ln={};try{let o=JSON.parse(s.originLines||"{}");if(o&&typeof o==="object")ln=o}catch(e){}
   if(on!==ORIGIN_ON||ord.join("|")!==ORIGIN_ORDER.join("|")||JSON.stringify(ln)!==JSON.stringify(ORIGIN_LINES)){ORIGIN_ON=on;ORIGIN_ORDER=ord;ORIGIN_LINES=ln;try{renderProducts()}catch(e){}}}
@@ -1615,7 +1616,7 @@ function openPolicy(key){
 }
 // Everywhere the delivery charge is written out on the page
 function updateDeliveryTexts(){
- let n=document.getElementById("cartDeliveryNote");if(n)n.textContent=t("Delivery Charges: {amt}",{amt:money(DELIVERY_CHARGE)});
+ let n=document.getElementById("cartDeliveryNote");if(n)n.textContent=t("Delivery Charges: {amt}",{amt:money(DELIVERY_CHARGE)});try{renderDelBar()}catch(e){}
  let co=document.getElementById("checkoutOverlay");
  if(co&&co.style.display==="block"&&document.getElementById("checkoutSummary"))try{renderCheckout()}catch(e){}
 }
@@ -2133,7 +2134,16 @@ function giftOptions(){let out=[];products.forEach(p=>{let sz=getSizes(p).filter
 function validGift(){if(!giftChoice)return null;let p=products.find(x=>String(x.id)===String(giftChoice.id));if(!p)return null;let z=getSizes(p).find(x=>x.key===giftChoice.size&&GIFT_SIZES.includes(x.key));if(!z||giftPacksFree(p,z.key)<1)return null;return {p,s:z}}
 function setGift(id,key){giftChoice={id:String(id),size:key};try{sessionStorage.setItem("ambrosia_gift",JSON.stringify(giftChoice))}catch(e){}closeGiftPicker();renderCart();try{if(document.getElementById("checkoutSummary")&&document.getElementById("checkoutOverlay").style.display==="block")renderCheckout()}catch(e){}}
 function clearGift(){giftChoice=null;try{sessionStorage.removeItem("ambrosia_gift")}catch(e){}}
-function renderGiftBar(){
+function renderDelBar(){let el=document.getElementById("delBar"),n=document.getElementById("cartDeliveryNote");if(!el)return;
+ let m=freeDelMinEff(),v=vipOf(),always=!!(v&&v.freeDelivery&&m<=0),sub=cartSubtotal();
+ let free=cart.length&&DELIVERY_CHARGE>0&&delFree(sub);
+ if(n)n.textContent=free?t("Delivery: FREE"):t("Delivery Charges: {amt}",{amt:money(DELIVERY_CHARGE)});
+ if(!cart.length||DELIVERY_CHARGE<=0||(m<=0&&!always)){el.style.display="none";el.innerHTML="";return}
+ el.style.display="";
+ if(free){el.className="gift-bar del-bar done";el.innerHTML=`<div class="gb-t">🚚 ${esc(t("FREE delivery unlocked! 🎉"))}</div>`;return}
+ let pct=Math.max(3,Math.min(100,Math.round(sub/m*100)));el.className="gift-bar del-bar";
+ el.innerHTML=`<div class="gb-t">🚚 ${t("Add {amt} more for FREE delivery",{amt:`<b>${money(m-sub)}</b>`})}</div><div class="gb-track"><i style="width:${pct}%"></i></div><small>${esc(t("{cur} of {min}",{cur:money(sub),min:money(m)}))}</small>`}
+function renderGiftBar(){try{renderDelBar()}catch(e){}
  let el=document.getElementById("giftBar");if(!el)return;
  if((!GIFT_MIN&&!vipBag())||!cart.length||(vipOf()&&vipOf().noGift)){el.style.display="none";el.innerHTML="";return}
  let sub=cartSubtotal();el.style.display="";
