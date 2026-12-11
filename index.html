@@ -45,6 +45,9 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Ambrosia Speciality Coffee","url":"https://ambrosiacoffee.store/","logo":"https://ambrosiacoffee.store/favicon-192.png"}</script>
 <script type="application/ld+json" id="storeSchema">{"@context":"https://schema.org","@type":"Store","@id":"https://ambrosiacoffee.store/#store","logo":"https://ambrosiacoffee.store/favicon-192.png","name":"Ambrosia Speciality Coffee","url":"https://ambrosiacoffee.store/","image":"https://ambrosiacoffee.store/og-image.jpg","description":"Speciality single-origin coffee beans, freshly roasted in small batches, delivered across the UAE including Dubai, Abu Dhabi and Al Ain.","telephone":"+971568115042","email":"ambrosiaspecialitycoffee@gmail.com","address":{"@type":"PostalAddress","addressCountry":"AE"},"areaServed":[{"@type":"Country","name":"United Arab Emirates"},{"@type":"City","name":"Dubai"},{"@type":"City","name":"Abu Dhabi"},{"@type":"City","name":"Al Ain"},{"@type":"City","name":"Sharjah"}],"currenciesAccepted":"AED","paymentAccepted":"Cash, Credit Card, Debit Card, Apple Pay, Google Pay","openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Saturday","Sunday","Monday","Tuesday","Wednesday","Thursday"],"opens":"08:00","closes":"22:00"},{"@type":"OpeningHoursSpecification","dayOfWeek":"Friday","opens":"14:00","closes":"22:00"}]}</script>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js">
+<link rel="preload" as="script" href="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js">
 <link rel="preconnect" href="https://ambrosiaweb-default-rtdb.firebaseio.com">
 <link rel="preload" as="image" href="ambrosia_coffee_shop_web.webp" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1197,13 +1200,21 @@ function handleStockSnapshot(v){
 // itself manages that session — our code never touches browser storage
 // directly). The cart lives at carts/{uid} and stays in sync in real time,
 // so the same customer's cart follows them across tabs/reloads.
-let cartUid=null,cartReady=false;
+let cartUid=null,cartReady=false,cartDirty=false;
+// A copy of the cart is also kept on this phone, so after a refresh it shows at once
+// (the synced copy in Firebase arrives a moment later and wins if it has items).
+try{let c=JSON.parse(localStorage.getItem("amb_cart_v1")||"[]");if(Array.isArray(c)&&c.length&&!cart.length){cart=c.filter(i=>i&&i.id&&i.size&&Number(i.qty)>0);setTimeout(()=>{try{updateCart();renderCart()}catch(e){}},0)}}catch(e){}
+function cartKeep(){try{localStorage.setItem("amb_cart_v1",JSON.stringify(cart))}catch(e){}}
 function attachCartListener(uid){
  cartUid=uid;
  db.ref("carts/"+cartUid).on("value",s=>{
   let remote=s.val()||[];
-  if(!cartReady&&cart.length){let merged=remote.slice(),ch=false;cart.forEach(m=>{if(!merged.some(r=>String(r.id)===String(m.id)&&r.size===m.size)){merged.push(m);ch=true}});cart=merged;cartReady=true;if(ch){db.ref("carts/"+cartUid).set(cart).catch(()=>{})}pruneCart();renderCart();updateCart();return}
-  cart=remote;
+  if(!cartReady){cartReady=true;
+   if(remote.length&&!cartDirty){cart=remote}
+   else if(cart.length){let merged=remote.slice(),ch=!remote.length;cart.forEach(m=>{if(!merged.some(r=>String(r.id)===String(m.id)&&r.size===m.size)){merged.push(m);ch=true}});cart=merged;if(ch){db.ref("carts/"+cartUid).set(cart).catch(()=>{})}}
+   else cart=remote;
+   cartKeep();pruneCart();renderCart();updateCart();return}
+  cart=remote;cartKeep();
   cartReady=true;
   pruneCart();renderCart();updateCart();
  });
@@ -1469,8 +1480,8 @@ function renderNewArrivals(){
 }
 
 function save(){
- updateCart();
- if(!cartUid)return; // auth still resolving — the cart is only in memory for a moment
+ updateCart();cartKeep();
+ if(!cartUid){cartDirty=true;return} // auth still resolving — the cart is only in memory for a moment
  db.ref("carts/"+cartUid).set(cart).catch(err=>console.error("Cart save failed:",err));
 }
 let selectedProduct=null;
