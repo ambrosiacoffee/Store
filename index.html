@@ -342,30 +342,24 @@ header{width:calc(100% - 18px)!important}
 .hero-shop{margin-top:16px}
 }
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
 <script>
-// ---- Early prefetch ----
-// The rest of this page (all the markup, CSS, images below) takes a moment to
-// parse. Rather than waiting until the main script (further down the page)
-// runs to even START talking to Firebase, we kick the requests off right here,
-// the instant the SDKs are loaded, so they run in parallel with everything
-// else instead of after it. The main script (near the bottom) picks up
-// whatever has already arrived, or waits for it — either way, nothing is
-// fetched twice.
-if(!firebase.apps.length) firebase.initializeApp({apiKey:"AIzaSyALLukly05ilAdnwR66yLnIMq4wP8vt1jk",authDomain:"ambrosiaweb.firebaseapp.com",databaseURL:"https://ambrosiaweb-default-rtdb.firebaseio.com",projectId:"ambrosiaweb"});
-window.__fbdb=firebase.database();
+// ---- Fast start (2026-12) ----
+// The shop no longer waits for the big Firebase library before showing anything.
+// 1) The catalogue saved on this phone last visit is shown instantly (repeat visitors).
+// 2) A tiny direct request fetches today's products/collections/settings/stock right now,
+//    in parallel with the page — no library needed.
+// 3) Firebase itself loads at the end of the page for live stock, cart and orders.
 window.__fbCache={products:undefined,collections:undefined,settings:undefined,stock:undefined};
 window.__fbHandlers={};
-window.__fbdb.ref("products").on("value",s=>{window.__fbCache.products=s.val();window.__fbHandlers.products&&window.__fbHandlers.products(s.val());});
-window.__fbdb.ref("collections").on("value",s=>{window.__fbCache.collections=s.val();window.__fbHandlers.collections&&window.__fbHandlers.collections(s.val());});
-window.__fbdb.ref("settings").on("value",s=>{window.__fbCache.settings=s.val();window.__fbHandlers.settings&&window.__fbHandlers.settings(s.val());});
-window.__fbdb.ref("stock").on("value",s=>{window.__fbCache.stock=s.val();window.__fbHandlers.stock&&window.__fbHandlers.stock(s.val());});
-firebase.auth().onAuthStateChanged(user=>{
- if(user){window.__fbUid=user.uid;window.__fbHandlers.authReady&&window.__fbHandlers.authReady(user.uid);}
- else{firebase.auth().signInAnonymously().catch(e=>console.error("Anonymous sign-in failed:",e));}
-});
+(function(){var DB="https://ambrosiaweb-default-rtdb.firebaseio.com/",K="amb_cat_v1_",KEYS=["products","collections","settings","stock"];
+ window.__fbPut=function(k,v,src){if(src==="cache"&&window.__fbCache[k]!==undefined)return;if(src==="rest"&&window.__fbLiveGot&&window.__fbLiveGot[k])return;window.__fbCache[k]=v;var h=window.__fbHandlers[k];if(h)try{h(v)}catch(e){console.error(e)}};
+ window.__fbAt={};
+ window.__fbRefresh=function(maxAge){["products","collections"].forEach(function(k){if(window.__fbLiveGot&&window.__fbLiveGot[k])return;if(window.__fbAt[k]&&Date.now()-window.__fbAt[k]<(maxAge||180000))return;window.__fbAt[k]=Date.now();fetch(DB+k+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(v){if(v===null)return;window.__fbPut(k,v,"rest");window.__fbSave(k,v)}).catch(function(){})})};
+ window.__fbSave=function(k,v){try{var t=JSON.stringify(v);if(t&&t.length<3500000)localStorage.setItem(K+k,t)}catch(e){}};
+ try{KEYS.forEach(function(k){var c=localStorage.getItem(K+k);if(c)window.__fbPut(k,JSON.parse(c),"cache")})}catch(e){}
+ if(window.fetch)KEYS.forEach(function(k){fetch(DB+k+".json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(v){window.__fbAt[k]=Date.now();window.__fbPut(k,v,"rest");window.__fbSave(k,v)}).catch(function(){window.__fbRestFail=(window.__fbRestFail||[]).concat(k);if(window.__fbLive)window.__fbLive(k)})});
+ else window.__fbRestFail=KEYS.slice();
+})();
 </script>
 <script>
 // ===== Language: English / العربية =====
@@ -1134,6 +1128,26 @@ html[dir=rtl] .gc-to,html[dir=rtl] .gc-m,html[dir=rtl] .gc-fr{font-family:'Amiri
 </div>
 </div>
 
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script>
+if(!firebase.apps.length) firebase.initializeApp({apiKey:"AIzaSyALLukly05ilAdnwR66yLnIMq4wP8vt1jk",authDomain:"ambrosiaweb.firebaseapp.com",databaseURL:"https://ambrosiaweb-default-rtdb.firebaseio.com",projectId:"ambrosiaweb"});
+window.__fbdb=firebase.database();
+(function(){
+ // live updates: stock and settings always (small, change often); products/collections only
+ // if the quick request failed (they are big and rarely change during a visit)
+ window.__fbLiveGot={};var on={};
+ window.__fbLive=function(k){if(on[k])return;on[k]=1;window.__fbdb.ref(k).on("value",function(s){var v=s.val();window.__fbLiveGot[k]=1;window.__fbPut(k,v,"live");window.__fbSave(k,v)})};
+ window.__fbLive("stock");window.__fbLive("settings");
+ (window.__fbRestFail||[]).forEach(window.__fbLive);
+ // sign-in (anonymous) loads on the side; only the cart and orders need it
+ function authGo(){firebase.auth().onAuthStateChanged(function(user){
+  if(user){window.__fbUid=user.uid;window.__fbHandlers.authReady&&window.__fbHandlers.authReady(user.uid);}
+  else{firebase.auth().signInAnonymously().catch(function(e){console.error("Anonymous sign-in failed:",e)});}
+ })}
+ if(firebase.auth){authGo()}else{var sc=document.createElement("script");sc.src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js";sc.async=true;sc.onload=authGo;sc.onerror=function(){setTimeout(function(){var s2=document.createElement("script");s2.src=sc.src;s2.onload=authGo;document.head.appendChild(s2)},3000)};document.head.appendChild(sc)}
+})();
+</script>
 <script>
 // Values used while drawing product cards. Declared first because Firebase data
 // can arrive (and cards get drawn) before the rest of this script has run.
@@ -1187,7 +1201,9 @@ let cartUid=null,cartReady=false;
 function attachCartListener(uid){
  cartUid=uid;
  db.ref("carts/"+cartUid).on("value",s=>{
-  cart=s.val()||[];
+  let remote=s.val()||[];
+  if(!cartReady&&cart.length){let merged=remote.slice(),ch=false;cart.forEach(m=>{if(!merged.some(r=>String(r.id)===String(m.id)&&r.size===m.size)){merged.push(m);ch=true}});cart=merged;cartReady=true;if(ch){db.ref("carts/"+cartUid).set(cart).catch(()=>{})}pruneCart();renderCart();updateCart();return}
+  cart=remote;
   cartReady=true;
   pruneCart();renderCart();updateCart();
  });
@@ -1281,7 +1297,7 @@ function renderSearchResults(q){
  q=(q||"").trim().toLowerCase();
  let words=normDigits(q).split(/\s+/).filter(Boolean);let list=!q?products:products.filter(p=>{let hay=searchText(p);return words.every(w=>hay.includes(w))});
  if(!list.length){box.innerHTML=`<div class="search-empty">${q?esc(t('No products found for "{q}".',{q})):t("Start typing to search our coffee collection.")}</div>`;return}
- box.innerHTML=list.map(p=>`<div class="search-result-item" onclick="closeSearch();openProductDetail('${String(p.id).replace(/'/g,"\\'")}')"><img src="${p.img}" alt="${esc(arField(p,"name"))}" loading="lazy"><div><div class="sr-name">${arField(p,"name")}</div><div class="sr-cat">${catLabel(p.cat)}</div></div><div class="sr-price">${searchPriceHTML(p)}</div></div>`).join("");
+ box.innerHTML=list.map(p=>`<div class="search-result-item" onclick="closeSearch();openProductDetail('${String(p.id).replace(/'/g,"\\'")}')"><img src="${p.img}" alt="${esc(arField(p,"name"))}" loading="lazy" decoding="async"><div><div class="sr-name">${arField(p,"name")}</div><div class="sr-cat">${catLabel(p.cat)}</div></div><div class="sr-price">${searchPriceHTML(p)}</div></div>`).join("");
 }
 function handleProductsSnapshot(v){
  if(v&&typeof v==="object"&&!Array.isArray(v)){
@@ -1744,9 +1760,9 @@ function bestForTilesHTML(p){
 const ORIGIN_TASTE={brazil:"Smooth, chocolatey & nutty · perfect with milk",colombia:"Fruity co-ferments · sweet, juicy & fun",ethiopia:"Floral, bright & elegant",kenya:"Juicy, bright & vibrant",rwanda:"Juicy, bright & vibrant",burundi:"Juicy, bright & vibrant",panama:"Floral, bright & elegant","costa rica":"Sweet, balanced & smooth",guatemala:"Sweet, balanced & smooth",honduras:"Sweet, balanced & smooth","el salvador":"Sweet, balanced & smooth",peru:"Sweet, balanced & smooth",nicaragua:"Sweet, balanced & smooth",mexico:"Sweet, balanced & smooth",yemen:"Rich, bold & spicy",indonesia:"Rich, bold & spicy",india:"Rich, bold & spicy"};
 // Flags as small pictures (Windows does not draw flag emojis)
 const ORIGIN_ISO={brazil:"br",colombia:"co",ethiopia:"et",kenya:"ke",rwanda:"rw",burundi:"bi",panama:"pa","costa rica":"cr",guatemala:"gt",honduras:"hn","el salvador":"sv",peru:"pe",nicaragua:"ni",mexico:"mx",yemen:"ye",indonesia:"id",india:"in","sri lanka":"lk",uganda:"ug",tanzania:"tz",ecuador:"ec",bolivia:"bo",china:"cn",vietnam:"vn","papua new guinea":"pg",jamaica:"jm"};
-function flagHTML(c,cls){let iso=ORIGIN_ISO[String(c||"").toLowerCase()];if(!iso)return "";let cp=[...iso].map(ch=>(0x1f1e6+ch.charCodeAt(0)-97).toString(16)).join("-");return `<img class="${cls||"flag"}" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${cp}.svg" alt="" width="20" height="20" loading="lazy">`}
+function flagHTML(c,cls){let iso=ORIGIN_ISO[String(c||"").toLowerCase()];if(!iso)return "";let cp=[...iso].map(ch=>(0x1f1e6+ch.charCodeAt(0)-97).toString(16)).join("-");return `<img class="${cls||"flag"}" src="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/svg/${cp}.svg" alt="" width="20" height="20" loading="lazy" decoding="async">`}
 function badgeClass(b){b=String(b||"").toUpperCase();if(b.includes("BEST"))return " b-best";if(b.includes("NEW"))return " b-new";if(b.includes("LIMIT"))return " b-lim";if(b.includes("SALE")||b.includes("OFF")||b.includes("%"))return " b-sale";return ""}
-function productCardHTML(p){let oos=isOutOfStock(p);return `<article class="product${oos?" oos":""}" onclick="openProductDetail('${String(p.id).replace(/'/g,"\\'")}')"><div class="product-img">${p.badge?`<span class="badge${badgeClass(p.badge)}">${esc(p.badge)}</span>`:""}${oos?`<span class="oos-badge">Out of Stock</span>`:(()=>{let lw=lotInfo(p)?null:lowStockInfo(p);return lw?`<span class="oos-badge low">${esc(t("Only {n} left",{n:lw.n}))}${lw.many?" · "+esc(t(lw.size.label)):""}</span>`:""})()}<img src="${p.img}" alt="${esc(arField(p,"name"))}" loading="lazy">${oos?"":freshHTML(p)}<button class="quick-view-btn" onclick="event.stopPropagation();openProductDetail('${String(p.id).replace(/'/g,"\\'")}')">Quick View</button></div><div class="product-info">${cardOriginHTML(p)}<div class="name">${arField(p,"name")}</div>${cardFlavourHTML(p)}${bestForHTML(p)}${flavourHTML(p)}<div class="rating${reviewCount(p)?"":" empty"}">${stars(p.rating)} <span>(${reviewCount(p)})</span></div>${oos?"":lotHTML(p)}${cardPriceHTML(p)}${cardSizesHTML(p)}${oos?`<button class="add" disabled>Out of Stock</button>`:`<button class="add" onclick="event.stopPropagation();addToCart('${String(p.id).replace(/'/g,"\\'")}')">Add to Cart</button>`}</div></article>`}
+function productCardHTML(p){let oos=isOutOfStock(p);return `<article class="product${oos?" oos":""}" onclick="openProductDetail('${String(p.id).replace(/'/g,"\\'")}')"><div class="product-img">${p.badge?`<span class="badge${badgeClass(p.badge)}">${esc(p.badge)}</span>`:""}${oos?`<span class="oos-badge">Out of Stock</span>`:(()=>{let lw=lotInfo(p)?null:lowStockInfo(p);return lw?`<span class="oos-badge low">${esc(t("Only {n} left",{n:lw.n}))}${lw.many?" · "+esc(t(lw.size.label)):""}</span>`:""})()}<img src="${p.img}" alt="${esc(arField(p,"name"))}" loading="lazy" decoding="async">${oos?"":freshHTML(p)}<button class="quick-view-btn" onclick="event.stopPropagation();openProductDetail('${String(p.id).replace(/'/g,"\\'")}')">Quick View</button></div><div class="product-info">${cardOriginHTML(p)}<div class="name">${arField(p,"name")}</div>${cardFlavourHTML(p)}${bestForHTML(p)}${flavourHTML(p)}<div class="rating${reviewCount(p)?"":" empty"}">${stars(p.rating)} <span>(${reviewCount(p)})</span></div>${oos?"":lotHTML(p)}${cardPriceHTML(p)}${cardSizesHTML(p)}${oos?`<button class="add" disabled>Out of Stock</button>`:`<button class="add" onclick="event.stopPropagation();addToCart('${String(p.id).replace(/'/g,"\\'")}')">Add to Cart</button>`}</div></article>`}
 // ---- Our coffees: "How you brew" + "Origin" filters, grouped by origin ----
 function setBrewFilter(k){BREW_F=k||null;renderProducts()}
 function setOriginFilter(c){ORIG_F=c||null;renderProducts()}
@@ -1895,7 +1911,7 @@ function renderCart(){let box=document.getElementById("cartItems");if(!box)retur
 function changeQty(index,n){let x=cart[index];if(!x)return;if(n>0&&!canAddPacks(x.id,x.size,n)){noStockMsg(products.find(p=>String(p.id)===String(x.id)),x.sizeLabel);return}x.qty+=n;if(x.qty<=0)cart.splice(index,1);save();renderCart()}
 function removeItem(index){cart.splice(index,1);save();renderCart()}
 let CHECKOUT_TEMPLATE=null;
-function checkout(){if(!cart.length){alert(t("Your cart is empty."));return}let bad=cartStockProblems();if(bad.length){alert(t("Sorry, not enough stock for: {list}. Please update your cart.",{list:bad.join(", ")}));openCart();return}let box=document.getElementById("checkoutContent");if(CHECKOUT_TEMPLATE===null)CHECKOUT_TEMPLATE=box.innerHTML;else if(!document.getElementById("checkoutForm"))box.innerHTML=CHECKOUT_TEMPLATE;closeCart();renderCheckout();updatePayOptions();try{giftCardPreview()}catch(e){}document.getElementById("checkoutOverlay").style.display="block"}
+function checkout(){if(!cart.length){alert(t("Your cart is empty."));return}try{window.__fbRefresh&&window.__fbRefresh()}catch(e){}let bad=cartStockProblems();if(bad.length){alert(t("Sorry, not enough stock for: {list}. Please update your cart.",{list:bad.join(", ")}));openCart();return}let box=document.getElementById("checkoutContent");if(CHECKOUT_TEMPLATE===null)CHECKOUT_TEMPLATE=box.innerHTML;else if(!document.getElementById("checkoutForm"))box.innerHTML=CHECKOUT_TEMPLATE;closeCart();renderCheckout();updatePayOptions();try{giftCardPreview()}catch(e){}document.getElementById("checkoutOverlay").style.display="block"}
 function renderCheckout(){let subtotal=cart.reduce((s,i)=>s+linePrice(i)*i.qty,0);
  let promoNote="";
  if(appliedPromo&&appliedPromo.minSubtotal&&subtotal<appliedPromo.minSubtotal){promoNote=t("This code needs an order of at least {min}.",{min:money(appliedPromo.minSubtotal)});appliedPromo=null}
@@ -1938,6 +1954,7 @@ async function checkPromo(code,subtotal){
  code=String(code||"").trim().toUpperCase().replace(/\s+/g,"");
  const bad={ok:false,msg:t("This promo code isn't valid.")};
  if(!/^[A-Z0-9_-]{2,30}$/.test(code))return bad;
+ try{await waitSignIn(6000)}catch(e){}
  let pr;try{pr=(await db.ref("promos/"+code).once("value")).val()}catch(e){return bad}
  if(!pr||pr.active===false)return bad;
  if(pr.expires){let end=new Date(pr.expires+"T23:59:59");if(!isNaN(end)&&Date.now()>end.getTime())return {ok:false,msg:t("This promo code has expired.")}}
@@ -2005,7 +2022,7 @@ function payMethodChanged(){
 function rememberCardOrder(key,orderNo,total,name,wa){try{sessionStorage.setItem("ambrosia_pay_"+key,JSON.stringify({orderNo,total,name:name||"",wa}))}catch(e){}}
 function cardOrderInfo(key){try{return JSON.parse(sessionStorage.getItem("ambrosia_pay_"+key)||"null")||{}}catch(e){return {}}}
 async function payApi(name,body){
- let tok=null;try{let u=firebase.auth().currentUser;if(u)tok=await u.getIdToken()}catch(e){}
+ let tok=null;try{for(let w=0;w<40&&!(firebase.auth&&firebase.auth().currentUser);w++)await new Promise(r=>setTimeout(r,150));let u=firebase.auth&&firebase.auth().currentUser;if(u)tok=await u.getIdToken()}catch(e){}
  let r=await fetch(PAY_API+"/"+name,{method:"POST",headers:{"Content-Type":"application/json",...(tok?{Authorization:"Bearer "+tok}:{})},body:JSON.stringify(body)});
  let j={};try{j=await r.json()}catch(e){}
  if(!r.ok)throw new Error(j.error||("Error "+r.status));
@@ -2063,6 +2080,7 @@ async function handlePayReturn(){
 }
 setTimeout(()=>{try{cardPayAvailable();handlePayReturn()}catch(e){console.error(e)}},0);
 
+async function waitSignIn(ms){let t0=Date.now();while(!window.__fbUid&&Date.now()-t0<(ms||10000))await new Promise(r=>setTimeout(r,150));return !!window.__fbUid}
 async function placeOrder(e){
  e.preventDefault();if(!cart.length||placingOrder)return;
  {let ph=document.querySelector("#checkoutForm [name=phone]");if(ph){ph.value=normDigits(ph.value).trim();let d=ph.value.replace(/\D/g,"");
@@ -2094,6 +2112,7 @@ async function placeOrder(e){
   else gift={id:g.p.id,name:g.p.name,size:g.s.label,sizeKey:g.s.key,qty:1,price:0};
  }
  placingOrder=true;if(btn){btn.disabled=true;btn.textContent=t("Placing order…")}
+ try{await waitSignIn(10000)}catch(e){}
  // Reserve stock first. Each product is a Firebase transaction, so if two
  // customers try to buy the last pack at the same moment only one succeeds.
  let need={};items.concat(gift?[gift]:[]).forEach(it=>{let k=it.id+"\u0001"+it.sizeKey;need[k]=(need[k]||0)+it.qty});
